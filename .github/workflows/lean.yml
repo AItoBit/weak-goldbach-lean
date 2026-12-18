@@ -1,5 +1,8 @@
 name: Check Goldbach
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: ['*.lean', 'lean-toolchain', 'lake*', '.github/workflows/lean.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
