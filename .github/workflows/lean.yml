@@ -21,7 +21,7 @@ jobs:
       - run: |
           lake env lean Audit.lean | tee report.txt
           ! grep -E 'sorryAx|trustCompiler|ofReduceBool' report.txt
-          test "$(grep -c 'depends on axioms' report.txt)" -eq 8
+          test "$(grep -c 'depends on axioms' report.txt)" -eq 13
   formal-conjectures:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

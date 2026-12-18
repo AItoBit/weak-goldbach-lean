@@ -1,6 +1,6 @@
 name = "GoldbachCertificates"
 version = "0.1.0"
-defaultTargets = ["Windows", "Seed", "Certificate"]
+defaultTargets = ["Gaps", "Seed", "Certificate"]
 
 [[require]]
 name = "mathlib"
@@ -20,3 +20,15 @@ roots = ["Solution"]
 [[lean_lib]]
 name = "Windows"
 roots = ["Windows"]
+
+[[lean_lib]]
+name = "Table"
+
+[[lean_lib]]
+name = "Lucas"
+
+[[lean_lib]]
+name = "Anchors"
+
+[[lean_lib]]
+name = "Gaps"
