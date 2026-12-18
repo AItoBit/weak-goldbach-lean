@@ -1,5 +1,5 @@
 module
-import Gaps
+import Exceptions
 import Seed
 import Certificate
 #print axioms GoldbachCertificates.odd_up_to_10001
@@ -15,3 +15,6 @@ import Certificate
 #print axioms GoldbachCertificates.listed_windows
 #print axioms GoldbachCertificates.blocks_in_gaps
 #print axioms GoldbachCertificates.remaining_iff
+#print axioms GoldbachCertificates.bad_count
+#print axioms GoldbachCertificates.bad_count_log
+#print axioms GoldbachCertificates.enough_pairs

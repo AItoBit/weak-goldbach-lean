@@ -23,8 +23,8 @@ def certify(p):
     for f in fs:certify(f)
     a=next(x for x in range(2,p) if pow(x,p-1,p)==1 and all(pow(x,(p-1)//f,p)!=1 for f in fs))
     checks='True.intro'
-    for f in reversed(fs):checks=f"⟨prime{f}, by decide, {checks}⟩"
-    lines.append(f"private theorem prime{p} : Nat.Prime {p} :=\n  check_prime {p} {a} {fs} (by decide) (by decide)\n    {checks}")
+    for f in reversed(fs):checks=f"⟨prime{f}, by decide +kernel, {checks}⟩"
+    lines.append(f"private theorem prime{p} : Nat.Prime {p} :=\n  check_prime {p} {a} {fs} (by decide +kernel) (by decide +kernel)\n    {checks}")
 
 for p in ps:certify(p)
 head="""module
@@ -39,6 +39,7 @@ Regenerate from the numerical list with generate.py. -/
 namespace GoldbachCertificates
 
 """
+head+='set_option maxRecDepth 8192\n\n'
 for i in range(0,len(ps),22):
     group=ps[i:i+22]
     checks="True.intro"

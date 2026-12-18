@@ -1,6 +1,6 @@
 name = "GoldbachCertificates"
 version = "0.1.0"
-defaultTargets = ["Gaps", "Seed", "Certificate"]
+defaultTargets = ["Exceptions", "Seed", "Certificate"]
 
 [[require]]
 name = "mathlib"
@@ -32,3 +32,6 @@ name = "Anchors"
 
 [[lean_lib]]
 name = "Gaps"
+
+[[lean_lib]]
+name = "Exceptions"

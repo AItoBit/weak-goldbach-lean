@@ -21,6 +21,18 @@ The [separate Palomar snapshot](https://github.com/AItoBit/weak-goldbach-lean/tr
 
 These results do not prove the universal multiset statement. The Palomar comparison at commit dfb6c8e94a7aa112dc33ffbc03dece956b3da830 concerns the bounded result only.
 
+## Inside the gaps
+
+[Gaps.lean](Gaps.lean) and [Table.lean](Table.lean) extend the binary table to 1000. The universal claim reduces to odd n above 10001 with no prime in [n−1000, n−4]. The theorem `blocks_in_gaps` constructs arbitrarily high blocks of 400 consecutive odd integers that all satisfy the original gap condition [n−200, n−4] and are all representable. Choose a large prime p congruent to 1 modulo 1000! and take n = p + 202 + 2j for 0 ≤ j < 400. Each candidate r in the old window has the proper divisor r−p+1. The table covers n−p.
+
+[Exceptions.lean](Exceptions.lean) counts the even numbers between 1002 and n−3 with no binary representation. Any counterexample would require at least π(n−4)−1 such numbers, since subtracting distinct eligible odd primes gives distinct failures. The file also gives a numerical lower bound using Mathlib's Chebyshev inequalities. A matching strict upper bound for every remaining n is not established.
+
+### Certificates for the scan
+
+Run `node scan.mjs` and `python3 generate.py` from the repository root. The numerical scan identifies 2572 odd inputs in 308 intervals below one billion. Its [CSV](gaps.csv) has one row for each pair p,q of consecutive primes with gap greater than 198. The affected odd inputs run from p+202 through q+2. The largest observed gap is 282.
+
+[Lucas.lean](Lucas.lean) implements a Lucas primality checker. [Anchors.lean](Anchors.lean) certifies all 308 left endpoints and the factors needed for their certificates. The theorem `listed_windows` covers every odd n above 10001 from p+202 to p+1000 for each listed p. The generation scripts are outside the trust boundary. Lean does not prove that the scan found every gap or that the right endpoints are consecutive primes. No proof of the entire range through one billion is claimed.
+
 ## Other results
 
 - [Seed.lean](Seed.lean) proves that the two unbounded binary residue-class tests together are equivalent to strong Goldbach. It includes a bounded equivalence.
