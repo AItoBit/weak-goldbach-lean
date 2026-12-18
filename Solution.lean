@@ -8,7 +8,7 @@ namespace GoldbachCertificates
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 16000000 in
-private theorem binary200 (n : ℕ) (h : Even n) (lo : 4 ≤ n) (hi : n ≤ 200) :
+theorem binary200 (n : ℕ) (h : Even n) (lo : 4 ≤ n) (hi : n ≤ 200) :
     ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n := by
   obtain ⟨k, hk⟩ := h
   by_cases h102 : n < 102

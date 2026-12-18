@@ -9,7 +9,17 @@ The main result is **bounded**. [Solution.lean](Solution.lean) treats every odd 
 3. Cover the odd inputs from 7 to 10001 with the intervals [r + 4, r + 200] for 52 odd primes r. The first prime is 3 and the last is 9871. Each next prime is at most 198 above its predecessor, so consecutive intervals leave no missing odd integer.
 4. Subtract the selected prime, apply the even table and form a multiset. The argument allows repetitions.
 
-[Challenge.lean](Challenge.lean) holds only the statement placeholder required for comparison. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build Solution` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
+[Challenge.lean](Challenge.lean) holds only the statement placeholder required for comparison. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build Windows` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
+
+## Unbounded statements
+
+[Windows.lean](Windows.lean) checks three results about the limits of prime translation.
+
+- Above every threshold there is a window of 99 consecutive odd inputs represented by at most three primes.
+- A counterexample above one would exceed 10001. Subtracting any odd prime at most n − 4 would produce an even number above 200 without a binary representation. Different subtracted primes give different remainders.
+- For any fixed cutoff B there are arbitrarily large odd inputs 3p with p prime such that none of 3p − d for 0 ≤ d ≤ B is prime. Choose p larger than B + 3 in the residue class −1 modulo (B+3)! by Dirichlet's theorem. Then d+3 is a proper divisor of 3p − d. These inputs already have the representation p+p+p. This rules out covering the entire tail by translating a single fixed finite table of binary representations by primes.
+
+These results do not prove the universal multiset statement. The Palomar comparison at commit dfb6c8e94a7aa112dc33ffbc03dece956b3da830 concerns the bounded result only.
 
 ## Other results
 

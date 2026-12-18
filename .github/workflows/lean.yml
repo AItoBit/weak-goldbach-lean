@@ -15,7 +15,7 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: lake exe cache get
-      - run: lake build Solution
+      - run: lake build Windows
       - run: lake env lean Seed.lean
         if: success() || failure()
       - run: lake env lean Certificate.lean
@@ -23,7 +23,7 @@ jobs:
       - run: |
           lake env lean Audit.lean | tee report.txt
           ! grep -E 'sorryAx|trustCompiler|ofReduceBool' report.txt
-          test "$(grep -c 'depends on axioms' report.txt)" -eq 1
+          test "$(grep -c 'depends on axioms' report.txt)" -eq 4
   formal-conjectures:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

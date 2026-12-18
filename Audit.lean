@@ -1,3 +1,6 @@
 module
-import Solution
+import Windows
 #print axioms GoldbachCertificates.odd_up_to_10001
+#print axioms GoldbachCertificates.no_fixed_table
+#print axioms GoldbachCertificates.arbitrarily_high_windows
+#print axioms GoldbachCertificates.obstruction
