@@ -25,12 +25,12 @@ theorem listed_windows {p n : ℕ} (g : List ℕ) (hg : g ∈ anchors) (hp : p �
 
 /-- All 400 inputs have a prime-free interval from n-200 to n-4.
 A single more distant prime works for the entire block. -/
-theorem blocks_in_gaps (N : ℕ) :
+private theorem blocks_aux (N M : ℕ) (hM : M ≠ 0)
+    (divides : ∀ d : ℕ, 1 ≤ d → d ≤ 1000 → d ∣ M) :
     ∃ a > N, Odd a ∧ ∀ j : ℕ, j < 400 →
       Represented (a+2*j) ∧
       ∀ r : ℕ, a+2*j-200 ≤ r → r ≤ a+2*j-4 → ¬ r.Prime := by
-  let M := Nat.factorial 1000
-  letI : NeZero M := ⟨(Nat.factorial_pos _).ne'⟩
+  letI : NeZero M := ⟨hM⟩
   have unit : IsUnit (1 : ZMod M) := isUnit_one
   obtain ⟨p, hbig, hp, hmod⟩ := Nat.forall_exists_prime_gt_and_eq_mod unit (N+1001)
   have hm : M ∣ p-1 := by
@@ -44,13 +44,20 @@ theorem blocks_in_gaps (N : ℕ) :
   refine ⟨extended_window hp ⟨k, hk⟩ ⟨k+101+j, by omega⟩ (by omega) (by omega), ?_⟩
   intro r hr hr' hprime
   let d := r-p+1
-  have hd : d ∣ M := Nat.dvd_factorial (by unfold d; omega) (by unfold d; omega)
+  have hd : d ∣ M := divides d (by unfold d; omega) (by unfold d; omega)
   have hdr : d ∣ r := by
     have e : p-1+d = r := by unfold d; omega
     have hs := dvd_add (hd.trans hm) (dvd_refl d)
     rw [e] at hs
     exact hs
   rcases (Nat.dvd_prime hprime).mp hdr with e | e <;> unfold d at e <;> omega
+
+theorem blocks_in_gaps (N : ℕ) :
+    ∃ a > N, Odd a ∧ ∀ j : ℕ, j < 400 →
+      Represented (a+2*j) ∧
+      ∀ r : ℕ, a+2*j-200 ≤ r → r ≤ a+2*j-4 → ¬ r.Prime := by
+  exact blocks_aux N (Nat.factorial 1000) (Nat.factorial_pos _).ne'
+    (fun d hd hu => Nat.dvd_factorial hd hu)
 
 theorem remaining_iff :
     (∀ n : ℕ, Odd n → 1 < n → Represented n) ↔
