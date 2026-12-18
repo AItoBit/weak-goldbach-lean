@@ -1,0 +1,58 @@
+version: "v0.4"
+project:
+  name: "Weak Goldbach through 10001"
+  description: >-
+    Every odd natural number greater than one and at most 10001 is a sum
+    of at most three primes, with repetition allowed. A ladder of 52 odd
+    primes reduces the problem to 99 explicit decompositions of even
+    numbers from 4 through 200. The inputs 3 and 5 use singletons.
+  authors: ["AItoBit"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["AItoBit"]
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11P32"]
+sources:
+  - title: "Weak Goldbach Conjecture"
+    type: "web post"
+    id: "https://prove2.me/missions/Weak_Goldbach_Conjecture"
+    relationship: "adapts"
+    note: "The public mission has no upper bound. This project proves the bounded instance only."
+  - title: "The ternary Goldbach problem"
+    type: "preprint"
+    id: "https://arxiv.org/abs/1501.05438"
+    relationship: "background"
+    authors: ["Harald Andrés Helfgott"]
+status:
+  scope: "Bounded theorem for odd n from 3 to 10001. The auxiliary numerical experiments are excluded."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["ChatGPT"]
+      framework: "ChatGPT"
+      tool_setup: "Explicit Lean witness generation, case splits, kernel reduction and omega."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "cloud computer"
+      prompting_notes: "Adapt the multiset target of the Prove2Me mission to an independently checkable finite range."
+  spend_usd: "not tracked"
+  notes: "The proof checks each supplied prime in Lean. No sieve output is trusted by the theorem."
+fidelity:
+  divergences: "The upper bound 10001 is an additional hypothesis. The general theorem and the two binary seed hypotheses remain outside the claim."
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "No independent human review claimed."
+alignment:
+  namespace: "GoldbachCertificates"
+  statements:
+    - source: "Weak Goldbach Conjecture through 10001"
+      lean: "GoldbachCertificates.odd_up_to_10001"
+      module: "Solution"
+      status: "proved"
+      note: "The upper endpoint is included."
+acknowledgements: "Lean and Mathlib contributors, and the Prove2Me mission for the multiset formulation."

@@ -99,5 +99,8 @@ theorem seed_iff_strongGoldbach :
       exact (pairTest_iff (4 * k + 6)).mpr
         (h (4 * k + 6) (by omega) ⟨2 * k + 3, by omega⟩)
 
+#print axioms seed_iff_strongGoldbach
+#print axioms finiteSeed_iff
 end WeakGoldbach.Seed
+
 

@@ -1,1 +1,25 @@
-# weak-goldbach-lean
+# Weak Goldbach certificates in Lean 4
+
+The main result is **bounded**. [Solution.lean](Solution.lean) treats every odd natural number from 3 to 10001, inclusive. The [Prove2Me mission](https://prove2.me/missions/Weak_Goldbach_Conjecture) asks for all odd naturals above one.
+
+## Proof
+
+1. Use the singleton multisets for 3 and 5.
+2. Decompose each of the 99 even integers from 4 to 200 into two primes. Lean checks the supplied primes with `decide`.
+3. Cover the odd inputs from 7 to 10001 with the intervals [r + 4, r + 200] for 52 odd primes r. The first prime is 3 and the last is 9871. Each next prime is at most 198 above its predecessor, so consecutive intervals leave no missing odd integer.
+4. Subtract the selected prime, apply the even table and form a multiset. The argument allows repetitions.
+
+[Challenge.lean](Challenge.lean) holds only the statement placeholder required for comparison. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build Solution` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
+
+## Other results
+
+- [Seed.lean](Seed.lean) proves that the two unbounded binary residue-class tests together are equivalent to strong Goldbach. It includes a bounded equivalence.
+- [Certificate.lean](Certificate.lean) proves the implication from valid prime witness tables to the sieve claim for [s64](https://prove2.me/theorems/f23cdcc0-b714-5f6c-a778-21d254525408). The validity hypothesis remains to be proved in Lean. Neither auxiliary file is used by the bounded theorem.
+
+## Separate computation
+
+Run `node Sieve.mjs` to recreate the compressed witness tables and [per-block checksums](blocks.csv), then `node Sieve.mjs --verify` to read them back. Each block contains 500000 little-endian unsigned 16-bit integers. Entry j is p for the even integer n = 1000000 b + 2 j. The other prime is n − p. SHA-256 covers the uncompressed bytes. Run `python3 Independent.py` for a separate bitset calculation.
+
+Both programs cover 250000000 even integers in [52631500000000, 52632000000000). They find a maximum least prime of 2659. These computations are outside Lean. They do not prove the unbounded conjecture or supply the entire binary input to [calr3/ternary-goldbach](https://github.com/calr3/ternary-goldbach/tree/393d56d4bc4502a2e613e06cf8e13cc28d2a819c).
+
+AI-assisted development with ChatGPT. The project is maintained by AItoBit.
