@@ -5,11 +5,11 @@ The main result is **bounded**. [Solution.lean](Solution.lean) treats every odd 
 ## Proof
 
 1. Use the singleton multisets for 3 and 5.
-2. Decompose each of the 99 even integers from 4 to 200 into two primes. Lean checks the supplied primes with `decide`.
+2. Decompose each of the 99 even integers from 4 to 200 into two primes. Lean checks the supplied primes with `norm_num`.
 3. Cover the odd inputs from 7 to 10001 with the intervals [r + 4, r + 200] for 52 odd primes r. The first prime is 3 and the last is 9871. Each next prime is at most 198 above its predecessor, so consecutive intervals leave no missing odd integer.
 4. Subtract the selected prime, apply the even table and form a multiset. The argument allows repetitions.
 
-[Challenge.lean](Challenge.lean) holds only the statement placeholder required for comparison. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build Windows` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
+The [separate Palomar snapshot](https://github.com/AItoBit/weak-goldbach-lean/tree/palomar-10001) contains the statement template and comparison configuration. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
 
 ## Unbounded statements
 

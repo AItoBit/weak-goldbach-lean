@@ -83,4 +83,23 @@ theorem no_fixed_table (B N : ℕ) :
     exact Nat.dvd_sub hmul (dvd_refl _)
   rcases (Nat.dvd_prime hprime).mp hsub with he | he <;> omega
 
+/-- The remaining universal goal is equivalent to its restriction to the
+odd inputs with no prime in the preceding binary window. -/
+theorem gap_reduction :
+    (∀ n : ℕ, Odd n → 1 < n → Represented n) ↔
+    (∀ n : ℕ, Odd n → 10001 < n →
+      (∀ r : ℕ, n-200 ≤ r → r ≤ n-4 → ¬ r.Prime) → Represented n) := by
+  constructor
+  · intro h n hn hl _
+    exact h n hn (by omega)
+  · intro gaps n hn h1
+    by_contra fail
+    obtain ⟨hl, bad⟩ := obstruction n hn h1 fail
+    apply fail
+    apply gaps n hn hl
+    intro r hr hr' hp
+    have ho := hp.odd_of_ne_two (by omega)
+    have h := (bad r hp ho (by omega)).1
+    omega
+
 end GoldbachCertificates

@@ -1,6 +1,12 @@
 module
 import Windows
+import Seed
+import Certificate
 #print axioms GoldbachCertificates.odd_up_to_10001
 #print axioms GoldbachCertificates.no_fixed_table
 #print axioms GoldbachCertificates.arbitrarily_high_windows
 #print axioms GoldbachCertificates.obstruction
+#print axioms GoldbachCertificates.gap_reduction
+#print axioms GoldbachCertificates.s64_of_valid_blocks
+#print axioms WeakGoldbach.Seed.seed_iff_strongGoldbach
+#print axioms WeakGoldbach.Seed.finiteSeed_iff
