@@ -1,0 +1,24 @@
+name: Check the unconditional weak Goldbach multiset theorem
+on:
+  push:
+    branches: ['proof/weak-goldbach-multiset-20261221']
+    paths: ['Unconditional/**', '.github/workflows/weak-multiset.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check the bridge, build GoldbachSolution and audit three_primes
+        run: bash Unconditional/check.sh "$RUNNER_TEMP/ternary"
