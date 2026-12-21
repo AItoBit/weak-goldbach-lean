@@ -1,0 +1,94 @@
+name: Recheck the multiset argument and the two long OEIS proofs
+on:
+  push:
+    branches: ['checks/fc-oeis-goldbach-20261221']
+    paths: ['.github/workflows/oeis-proof-replay.yml']
+permissions:
+  contents: read
+jobs:
+  multiset:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 4a6927991f9ac95db15ba415322ab4ec8bcd0be8
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: elliotglazer/ternary-goldbach
+          ref: bfc85f92f9b4bb369dd488316342444b3da4a666
+          path: project
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check only the implication and example inputs
+        working-directory: project
+        run: |
+          set -eo pipefail
+          lake exe cache get
+          cp ../Unconditional/MultisetBridge.lean .
+          lake env lean -o MultisetBridge.olean MultisetBridge.lean
+          cat > BridgeAudit.lean <<'LEAN'
+          import MultisetBridge
+          #check WeakGoldbach.of_ternary
+          #print axioms WeakGoldbach.of_ternary
+          example : (3 : ℕ).Prime := by decide
+          example : (5 : ℕ).Prime := by decide
+          example : (Multiset.cons 2 (Multiset.cons 2 ({3} : Multiset ℕ))).sum = 7 := by simp
+          example : (Multiset.cons 3 (Multiset.cons 3 ({3} : Multiset ℕ))).sum = 9 := by simp
+          LEAN
+          LEAN_PATH=. lake env lean BridgeAudit.lean | tee report.txt
+          ! grep -E 'sorryAx|trustCompiler|ofReduce' report.txt
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 280e5a84ca27025aa43f8cc96d3ff972b7f4a3d6
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: KitaKen1/oeis-a102371
+          ref: d80fba9cff2b3ec66fbdd5bb690d87d806f4e15b
+          path: xor-source
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: KitaKen1/oeis-102722-asymptotic
+          ref: 0e3bf1bc6dfd04627f926b07fb8d25f4395a5072
+          path: divisor-source
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - run: lake --wfail build 'FormalConjectures.OEIS.«102371»' 'FormalConjectures.OEIS.«102722»'
+      - name: Reuse the XOR proof up to a_formula and check the current proposition
+        run: |
+          set -eo pipefail
+          sed '/Exact Formal Conjectures target/,$d' xor-source/lean/OeisA102371FC.lean > CheckXor.lean
+          cat >> CheckXor.lean <<'LEAN'
+          theorem check_target : ∀ n : ℕ, 0 < n → OeisA102371.a n = 2^n - 1 - OeisA105033.a (n - 1) :=
+            a_formula
+          #print axioms check_target
+          end OeisA102371Proof
+          LEAN
+          lake env lean CheckXor.lean | tee xor.log
+          ! grep -E 'sorryAx|trustCompiler|ofReduce' xor.log
+      - name: Check the asymptotic and its link to A102722
+        if: always()
+        run: |
+          set -eo pipefail
+          cp divisor-source/lean4web/OEIS102722Lean4Web.lean .
+          cp divisor-source/lean/OEIS102722FC.lean .
+          lake env lean -o OEIS102722Lean4Web.olean OEIS102722Lean4Web.lean
+          LEAN_PATH=. lake env lean OEIS102722FC.lean | tee divisor.log
+          ! grep -E 'sorryAx|trustCompiler|ofReduce' divisor.log
