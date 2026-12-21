@@ -1,0 +1,51 @@
+name: Check Formal Conjectures and the weak Goldbach reduction
+on:
+  push:
+    branches: ['checks/fc-oeis-goldbach-20261221']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: AItoBit/formal-conjectures
+          ref: b049f381c6b4a716be7abf6bd79f104ba4f16480
+          persist-credentials: false
+      - run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - name: Build and inspect proof dependencies
+        run: |
+          set -eo pipefail
+          lake env lean --version
+          sha256sum FormalConjectures/OEIS/100434.lean FormalConjectures/OEIS/102847.lean FormalConjectures/OEIS/103151.lean FormalConjectures/OEIS/103311.lean FormalConjectures/OEIS/103425.lean
+          lake --wfail build 'FormalConjectures.OEIS.«100434»' 'FormalConjectures.OEIS.«102847»' 'FormalConjectures.OEIS.«103151»' 'FormalConjectures.OEIS.«103311»' 'FormalConjectures.OEIS.«103425»'
+          cat > Audit.lean <<'LEAN'
+          import FormalConjectures.OEIS.«100434»
+          import FormalConjectures.OEIS.«102847»
+          import FormalConjectures.OEIS.«103151»
+          import FormalConjectures.OEIS.«103311»
+          import FormalConjectures.OEIS.«103425»
+          #print axioms OeisA100434.pair_relations
+          #print axioms OeisA100434.a_even
+          #print axioms OeisA100434.a_odd
+          #print axioms OeisA100434.conjecture1
+          #print axioms OeisA100434.conjecture2
+          #print axioms OeisA100434.conjecture3
+          #print axioms OeisA102847.a_7
+          #print axioms OeisA102847.a_8
+          #print axioms OeisA102847.factorizations
+          #print axioms OeisA103151.a_pos_iff
+          #print axioms OeisA103151.atMostThreePrimes_of_a_pos
+          #print axioms OeisA103311.a_abs_eq_fib
+          #print axioms OeisA103425.conjecture
+          LEAN
+          lake env lean Audit.lean | tee axioms.txt
+          ! grep -E 'sorryAx|trustCompiler|ofReduce|declaration uses .sorry.' axioms.txt
