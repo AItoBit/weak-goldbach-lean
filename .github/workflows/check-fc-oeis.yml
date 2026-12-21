@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: AItoBit/formal-conjectures
-          ref: b049f381c6b4a716be7abf6bd79f104ba4f16480
+          ref: 5df5c231956962c04274afbf60d9a2d4c90aef99
           persist-credentials: false
       - run: |
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -25,14 +25,18 @@ jobs:
         run: |
           set -eo pipefail
           lake env lean --version
-          sha256sum FormalConjectures/OEIS/100434.lean FormalConjectures/OEIS/102847.lean FormalConjectures/OEIS/103151.lean FormalConjectures/OEIS/103311.lean FormalConjectures/OEIS/103425.lean
-          lake --wfail build 'FormalConjectures.OEIS.«100434»' 'FormalConjectures.OEIS.«102847»' 'FormalConjectures.OEIS.«103151»' 'FormalConjectures.OEIS.«103311»' 'FormalConjectures.OEIS.«103425»'
+          sha256sum FormalConjectures/OEIS/100434.lean FormalConjectures/OEIS/102847.lean FormalConjectures/OEIS/103151.lean FormalConjectures/OEIS/103311.lean FormalConjectures/OEIS/103425.lean FormalConjectures/OEIS/101779.lean FormalConjectures/OEIS/100475.lean FormalConjectures/OEIS/100478.lean FormalConjectures/OEIS/100800.lean
+          lake --wfail build 'FormalConjectures.OEIS.«100434»' 'FormalConjectures.OEIS.«102847»' 'FormalConjectures.OEIS.«103151»' 'FormalConjectures.OEIS.«103311»' 'FormalConjectures.OEIS.«103425»' 'FormalConjectures.OEIS.«101779»' 'FormalConjectures.OEIS.«100475»' 'FormalConjectures.OEIS.«100478»' 'FormalConjectures.OEIS.«100800»'
           cat > Audit.lean <<'LEAN'
           import FormalConjectures.OEIS.«100434»
           import FormalConjectures.OEIS.«102847»
           import FormalConjectures.OEIS.«103151»
           import FormalConjectures.OEIS.«103311»
           import FormalConjectures.OEIS.«103425»
+          import FormalConjectures.OEIS.«101779»
+          import FormalConjectures.OEIS.«100475»
+          import FormalConjectures.OEIS.«100478»
+          import FormalConjectures.OEIS.«100800»
           #print axioms OeisA100434.pair_relations
           #print axioms OeisA100434.a_even
           #print axioms OeisA100434.a_odd
@@ -46,6 +50,16 @@ jobs:
           #print axioms OeisA103151.atMostThreePrimes_of_a_pos
           #print axioms OeisA103311.a_abs_eq_fib
           #print axioms OeisA103425.conjecture
+          #print axioms OeisA101779.a_5
+          #print axioms OeisA101779.admissible
+          #print axioms OeisA101779.conjecture_of_prime_tuples
+          #print axioms OeisA100475.a_5
+          #print axioms OeisA100478.a_5
+          #print axioms OeisA100478.a_6
+          #print axioms OeisA100478.a_7
+          #print axioms OeisA100478.a_8
+          #print axioms OeisA100478.a_9
+          #print axioms OeisA100800.a_10
           LEAN
           lake env lean Audit.lean | tee axioms.txt
           ! grep -E 'sorryAx|trustCompiler|ofReduce|declaration uses .sorry.' axioms.txt
