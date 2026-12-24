@@ -1,8 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
+import GoldbachSolution
 
 /-!
-A multiset records repeated primes with their multiplicity. For the two odd inputs
-below seven we can use a singleton instead.
+# The multiset corollary of ternary Goldbach
+
+The input for odd numbers above five is Elliot Glazer's registered
+Lean theorem. The elementary conversion is kept separate below.
 -/
 
 namespace WeakGoldbach
@@ -27,5 +32,10 @@ theorem of_ternary
       have : n = 3 ∨ n = 5 := by omega
       rcases this with rfl | rfl <;> decide
     exact ⟨{n}, by simp, by simpa using hp, by simp⟩
+
+/-- Every odd natural number greater than one is a sum of at most three primes. -/
+public theorem three_primes (n : ℕ) (hodd : Odd n) (hn : 1 < n) :
+    ∃ s : Multiset ℕ, s.card ≤ 3 ∧ (∀ p ∈ s, Nat.Prime p) ∧ s.sum = n :=
+  of_ternary PalomarTernaryGoldbach.ternary_goldbach n hodd hn
 
 end WeakGoldbach

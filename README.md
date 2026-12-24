@@ -1,47 +1,30 @@
-# Weak Goldbach certificates in Lean 4
+# Weak Goldbach with at most three primes
 
-The main result is **bounded**. [Solution.lean](Solution.lean) treats every odd natural number from 3 to 10001, inclusive. The [Prove2Me mission](https://prove2.me/missions/Weak_Goldbach_Conjecture) asks for all odd naturals above one.
+[Prove2Me mission](https://prove2.me/missions/Weak_Goldbach_Conjecture) · [Statement](WeakGoldbachChallenge.lean) · [Proof](WeakGoldbachSolution.lean) · [Comparator](comparator.json)
 
-## Proof
+For every odd natural number greater than one, there is a multiset of at most three primes whose sum equals that number. The statement allows repetitions, ignores order and permits the prime two. The bound counts summands with their multiplicities.
 
-1. Use the singleton multisets for 3 and 5.
-2. Decompose each of the 99 even integers from 4 to 200 into two primes. Lean checks the supplied primes with `norm_num`.
-3. Cover the odd inputs from 7 to 10001 with the intervals [r + 4, r + 200] for 52 odd primes r. The first prime is 3 and the last is 9871. Each next prime is at most 198 above its predecessor, so consecutive intervals leave no missing odd integer.
-4. Subtract the selected prime, apply the even table and form a multiset. The argument allows repetitions.
+## Proof and scope
 
-The [separate Palomar snapshot](https://github.com/AItoBit/weak-goldbach-lean/tree/palomar-10001) contains the statement template and comparison configuration. Solution imports Mathlib directly. Run `lake exe cache get`, `lake build` and `lake env lean Audit.lean`. The axiom report should contain only standard Lean axioms.
+[Harald Helfgott](https://arxiv.org/abs/1312.7748v2) proved the ternary Goldbach theorem. We use [Elliot Glazer's registered Lean proof](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000074&version=1), which takes a different analytic route. This branch is a thin wrapper for a corollary. All analytic and computational work comes from the [pinned upstream project](https://github.com/elliotglazer/ternary-goldbach/tree/bfc85f92f9b4bb369dd488316342444b3da4a666), including its proofs of the inputs needed for the large and finite ranges. See its [credits and sources](https://github.com/elliotglazer/ternary-goldbach/blob/bfc85f92f9b4bb369dd488316342444b3da4a666/README.md).
 
-## Unbounded statements
+For odd $n>5$, the imported theorem supplies primes $p,q,r$ with $p+q+r=n$. Consing $p$ and $q$ onto the singleton containing $r$ gives a multiset of cardinality three even when entries coincide. Its sum is $p+(q+r)$, equal to $n$ by associativity. For odd $1<n\le 5$, the only possibilities are $3$ and $5$, each prime, so the singleton works. Exactly three primes would sum to at least six. For example, $7=2+2+3$ and $9=3+3+3$ both use repeated summands.
 
-[Windows.lean](Windows.lean) checks three results about the limits of prime translation.
+The public theorem has no extra premise, bound or distinctness condition. The formalization does not assert binary Goldbach or a converse to the reduction.
 
-- Above every threshold there is a window of 99 consecutive odd inputs represented by at most three primes.
-- A counterexample above one would exceed 10001. Subtracting any odd prime at most n − 4 would produce an even number above 200 without a binary representation. Different subtracted primes give different remainders.
-- For any fixed cutoff B there are arbitrarily large odd inputs 3p with p prime such that none of 3p − d for 0 ≤ d ≤ B is prime. Choose p larger than B + 3 in the residue class −1 modulo (B+3)! by Dirichlet's theorem. Then d+3 is a proper divisor of 3p − d. These inputs already have the representation p+p+p. This rules out covering the entire tail by translating a single fixed finite table of binary representations by primes.
+## Reproduction
 
-These results do not prove the universal multiset statement. The Palomar comparison at commit dfb6c8e94a7aa112dc33ffbc03dece956b3da830 concerns the bounded result only.
+Use Lean 4.36.0 and the dependency revisions in the manifest. Run the following in a fresh checkout.
 
-## Inside the gaps
+```sh
+lake exe cache get
+lake build WeakGoldbachSolution
+printf '%s\n' 'import WeakGoldbachSolution' '#check WeakGoldbach.three_primes' '#print axioms WeakGoldbach.three_primes' | lake env lean --stdin
+lake build WeakGoldbachChallenge
+```
 
-[Gaps.lean](Gaps.lean) and [Table.lean](Table.lean) extend the binary table to 1000. The universal claim reduces to odd n above 10001 with no prime in [n−1000, n−4]. The theorem `blocks_in_gaps` constructs arbitrarily high blocks of 400 consecutive odd integers that all satisfy the original gap condition [n−200, n−4] and are all representable. Choose a large prime p congruent to 1 modulo 1000! and take n = p + 202 + 2j for 0 ≤ j < 400. Each candidate r in the old window has the proper divisor r−p+1. The table covers n−p.
+The Challenge contains a deliberate statement placeholder for Comparator. The Solution imports only Mathlib and GoldbachSolution. It never imports either challenge. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-[Exceptions.lean](Exceptions.lean) counts the even numbers between 1002 and n−3 with no binary representation. Any counterexample would require at least π(n−4)−1 such numbers, since subtracting distinct eligible odd primes gives distinct failures. The file also gives a numerical lower bound using Mathlib's Chebyshev inequalities. A matching strict upper bound for every remaining n is not established.
+[Earlier CI](https://github.com/AItoBit/weak-goldbach-lean/actions/runs/50710747984/job/156480427208) checked the [original multiset adapter](https://github.com/AItoBit/weak-goldbach-lean/tree/4a6927991f9ac95db15ba415322ab4ec8bcd0be8/Unconditional). The Palomar workflow checks this separate packaging on its own commit. A preflight is distinct from registration.
 
-### Certificates for the scan
-
-Run `node scan.mjs` and `python3 generate.py` from the repository root. The numerical scan identifies 2572 odd inputs in 308 intervals below one billion. Its [CSV](gaps.csv) has one row for each pair p,q of consecutive primes with gap greater than 198. The affected odd inputs run from p+202 through q+2. The largest observed gap is 282.
-
-[Lucas.lean](Lucas.lean) implements a Lucas primality checker. [Anchors.lean](Anchors.lean) certifies all 308 left endpoints and the factors needed for their certificates. The theorem `listed_windows` covers every odd n above 10001 from p+202 to p+1000 for each listed p. The generation scripts are outside the trust boundary. Lean does not prove that the scan found every gap or that the right endpoints are consecutive primes. No proof of the entire range through one billion is claimed.
-
-## Other results
-
-- [Seed.lean](Seed.lean) proves that the two unbounded binary residue-class tests together are equivalent to strong Goldbach. It includes a bounded equivalence.
-- [Certificate.lean](Certificate.lean) proves the implication from valid prime witness tables to the sieve claim for [s64](https://prove2.me/theorems/f23cdcc0-b714-5f6c-a778-21d254525408). The validity hypothesis remains to be proved in Lean. Neither auxiliary file is used by the bounded theorem.
-
-## Separate computation
-
-Run `node Sieve.mjs` to recreate the compressed witness tables and [per-block checksums](blocks.csv), then `node Sieve.mjs --verify` to read them back. Each block contains 500000 little-endian unsigned 16-bit integers. Entry j is p for the even integer n = 1000000 b + 2 j. The other prime is n − p. SHA-256 covers the uncompressed bytes. Run `python3 Independent.py` for a separate bitset calculation.
-
-Both programs cover 250000000 even integers in [52631500000000, 52632000000000). They find a maximum least prime of 2659. These computations are outside Lean. They do not prove the unbounded conjecture or supply the entire binary input to [calr3/ternary-goldbach](https://github.com/calr3/ternary-goldbach/tree/393d56d4bc4502a2e613e06cf8e13cc28d2a819c).
-
-AI-assisted development with ChatGPT. The project is maintained by AItoBit.
+AItoBit maintains this adapter. OpenAI Codex prepared the Lean conversion and packaging. See [formalization.yaml](formalization.yaml) for attribution and scope. This branch is licensed under Apache 2.0.

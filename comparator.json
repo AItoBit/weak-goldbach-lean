@@ -1,0 +1,13 @@
+{
+  "challenge_module": "WeakGoldbachChallenge",
+  "solution_module": "WeakGoldbachSolution",
+  "theorem_names": [
+    "WeakGoldbach.three_primes"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

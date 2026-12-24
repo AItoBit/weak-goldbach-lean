@@ -1,0 +1,93 @@
+version: "v0.4"
+project:
+  name: "Weak Goldbach with at most three primes"
+  authors: ["AItoBit"]
+  responsible_maintainers: ["AItoBit"]
+  license: Apache-2.0
+  description: >-
+    Every odd natural number greater than one is the sum of a multiset of
+    at most three primes. Multiplicities count and the prime two is allowed.
+    This corollary of Elliot Glazer's registered ternary Goldbach theorem
+    adds the singleton cases three and five and converts the three prime
+    witnesses for all larger odd inputs to a multiset.
+repository:
+  substantive_formalization:
+    id: elliotglazer/ternary-goldbach
+    revision: "bfc85f92f9b4bb369dd488316342444b3da4a666"
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11P32"]
+sources:
+  - title: "Weak Goldbach Conjecture"
+    type: "web discussion"
+    id: "https://prove2.me/missions/Weak_Goldbach_Conjecture"
+    relationship: formalizes
+    note: "The mission supplies the exact Lean statement with the bound on multiset cardinality."
+  - title: "The ternary Goldbach conjecture is true"
+    authors: ["Harald Andrés Helfgott"]
+    type: paper
+    id: "https://arxiv.org/abs/1312.7748v2"
+    relationship: background
+    note: "The registered Lean input proves the ternary theorem by a different argument."
+related_formalizations:
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000074&version=1"
+    relationship: builds-on
+    note: >-
+      Elliot Glazer's unconditional theorem for odd n greater than five is
+      imported from GoldbachSolution at the registered commit. This submission
+      is a thin wrapper for the multiset corollary.
+  - id: "https://github.com/AItoBit/weak-goldbach-lean/tree/4a6927991f9ac95db15ba415322ab4ec8bcd0be8/Unconditional"
+    relationship: adapts
+    note: "Earlier adapter in this project, now packaged with separate Comparator modules."
+status:
+  scope: >-
+    The only compared declaration is WeakGoldbach.three_primes. It has no
+    upper bound and no analytic or computational hypotheses. All substantive
+    estimates and finite verifications come from the pinned upstream proof.
+    No new proof of the ternary theorem or claim about binary Goldbach is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: WeakGoldbach.three_primes
+      file: WeakGoldbachSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4, Mathlib and GitHub Actions"
+      prompting_notes: >-
+        AItoBit supplied the mission and requested a Palomar submission.
+        Codex adapted the existing multiset proof, compared the types with
+        the pinned source and prepared this package.
+  notes: >-
+    The project account AItoBit identifies the human maintainer of this
+    adapter. Codex wrote the adapter and packaging. The upstream project
+    documents its own authors, formalization methods and sources.
+fidelity:
+  divergences: "None from the mission. The underlying theorem has a different lower bound and uses exactly three primes."
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex"]
+  notes: >-
+    A separate agent audited the source conversion, including repetitions,
+    equality orientation and small cases. Prior CI checked the adapter and
+    its transitive axioms. That run predates this Comparator packaging.
+    No human peer review is claimed.
+alignment:
+  namespace: WeakGoldbach
+  statements:
+    - source: "Prove2Me, Weak Goldbach Conjecture"
+      lean: WeakGoldbach.three_primes
+      module: WeakGoldbachSolution
+      status: proved
+      note: "The public declaration retains both mission hypotheses in the original order."
+acknowledgements: >-
+  Harald Helfgott proved the ternary theorem. Elliot Glazer provided the
+  registered Lean proof, drawing on Charlie Reams's work and the analytic
+  results credited in the upstream repository.
